@@ -582,56 +582,6 @@
   line-height: 1.45;
 }
 
-/* Thanh trợ giúp tài khoản thử nghiệm nhanh */
-.studymind-demo-helper {
-  margin-top: 24px;
-  padding-top: 14px;
-  border-top: 1px dashed #cbd5e1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-size: 12px;
-}
-
-.studymind-demo-label {
-  color: #64748b;
-  font-weight: 600;
-}
-
-.studymind-demo-chip {
-  background-color: #ffffff;
-  border: 1.5px solid #000000;
-  border-radius: 6px;
-  padding: 4px 10px;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #0f172a;
-  cursor: pointer;
-  box-shadow: 1px 1px 0px #000000;
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
-}
-
-.studymind-demo-chip:hover {
-  background-color: #f1f5f9;
-}
-
-.studymind-demo-chip:active {
-  transform: translateY(1px);
-  box-shadow: 0px 0px 0px #000000;
-}
-
-.studymind-demo-chip--admin {
-  background-color: #fef08a;
-  border-color: #000000;
-  color: #854d0e;
-}
-
-.studymind-demo-chip--admin:hover {
-  background-color: #fde047;
-}
-
 /* Responsive cho màn hình điện thoại */
 @media (max-width: 480px) {
   .studymind-card {

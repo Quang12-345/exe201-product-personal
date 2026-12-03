@@ -392,30 +392,6 @@ function LoginPage() {
     };
   }, [selectedRole, loginWithGoogle, logout]);
 
-  // Hỗ trợ điền nhanh tài khoản demo để kiểm thử
-  const fillDemoAccount = (role) => {
-    if (role === "lecturer") {
-      handleRoleSelect("lecturer");
-      setForm({
-        username: "lecturer@ai20k.vn",
-        password: "lecturer123",
-      });
-    } else if (role === "student") {
-      handleRoleSelect("student");
-      setForm({
-        username: "student@ai20k.vn",
-        password: "student123",
-      });
-    } else if (role === "admin") {
-      handleRoleSelect("admin");
-      setForm({
-        username: "admin@ai20k.vn",
-        password: "admin123",
-      });
-    }
-    setError(null);
-  };
-
   return (
     <div className="studymind-login-page">
       <div className="studymind-card">
@@ -698,7 +674,7 @@ function LoginPage() {
                   className="studymind-btn-google"
                   onClick={() => {
                     setError(
-                      "Chưa cấu hình Google Client ID (VITE_GOOGLE_CLIENT_ID). Bạn có thể bấm 'Sinh viên Demo' bên dưới để đăng nhập ngay."
+                      "Chưa cấu hình Google Client ID (VITE_GOOGLE_CLIENT_ID). Vui lòng đăng nhập bằng email và mật khẩu."
                     );
                   }}
                   title="Chưa cấu hình Google Client ID"
@@ -711,31 +687,6 @@ function LoginPage() {
           </>
         )}
 
-        {/* Thanh trợ giúp tài khoản thử nghiệm nhanh */}
-        <div className="studymind-demo-helper">
-          <span className="studymind-demo-label">Thử nghiệm nhanh:</span>
-          <button
-            type="button"
-            className="studymind-demo-chip"
-            onClick={() => fillDemoAccount("lecturer")}
-          >
-            Giảng viên Demo
-          </button>
-          <button
-            type="button"
-            className="studymind-demo-chip"
-            onClick={() => fillDemoAccount("student")}
-          >
-            Sinh viên Demo
-          </button>
-          <button
-            type="button"
-            className="studymind-demo-chip studymind-demo-chip--admin"
-            onClick={() => fillDemoAccount("admin")}
-          >
-            🛡️ Admin Demo
-          </button>
-        </div>
       </div>
 
       {/* Minh chứng khách hàng & Đánh giá thực tế (Social Proof cho EXE201) */}
