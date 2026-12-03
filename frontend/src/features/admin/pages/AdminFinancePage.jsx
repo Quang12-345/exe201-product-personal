@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { getFinanceReport } from '../../../services/financeService.js'
 import { notify as showToast } from '../../../components/common/toast.jsx'
+import { formatDate as formatUtcDate } from '../../../utils/index.js'
 import StatusBadge from '../components/StatusBadge.jsx'
 import {
   DownloadIcon,
@@ -14,25 +15,13 @@ import {
 } from '../../../components/common/icons.jsx'
 import './AdminFinancePage.css'
 
+function formatDate(isoStr) {
+  return isoStr ? formatUtcDate(isoStr) : '-'
+}
+
 function formatVND(val) {
   if (val === undefined || val === null) return '0 ₫'
   return new Intl.NumberFormat('vi-VN').format(val) + ' ₫'
-}
-
-function formatDate(isoStr) {
-  if (!isoStr) return '-'
-  try {
-    const d = new Date(isoStr)
-    return d.toLocaleString('vi-VN', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
-  } catch {
-    return isoStr
-  }
 }
 
 export default function AdminFinancePage() {
