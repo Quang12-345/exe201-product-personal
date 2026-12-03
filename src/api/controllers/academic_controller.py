@@ -221,6 +221,32 @@ async def create_exam_controller(
         quiz_id=payload.quiz_id or None,
         created_by=user.id,
     )
+    if c_id:
+        from sqlalchemy import func, or_
+        from src.db.models import Student
+        from src.repositories.notification_repo import create_notification
+
+        result = await session.execute(select(Student).where(Student.classroom_id == c_id))
+        students = list(result.scalars().all())
+        conditions = []
+        emails = [student.email.strip().lower() for student in students if student.email]
+        codes = [student.student_code.strip() for student in students if student.student_code]
+        if emails:
+            conditions.append(func.lower(User.email).in_(emails))
+        if codes:
+            conditions.append(User.username.in_(codes))
+        if conditions:
+            recipients = await session.execute(select(User).where(or_(*conditions)))
+            for recipient in recipients.scalars().all():
+                await create_notification(
+                    session,
+                    recipient_id=recipient.id,
+                    notification_type="exam_created",
+                    title="Có bài thi mới",
+                    message=f"Bài thi “{exam.title}” vừa được thêm.",
+                    action_url="/student/exams",
+                    metadata={"exam_id": exam.id, "classroom_id": c_id},
+                )
     await session.commit()
     return _exam_response(exam)
 

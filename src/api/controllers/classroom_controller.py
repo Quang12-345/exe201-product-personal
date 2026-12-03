@@ -314,6 +314,17 @@ async def join_classroom_controller(
             status_code=404,
             detail=f"Không tìm thấy lớp học với mã '{code}'. Vui lòng kiểm tra lại mã lớp do giảng viên cung cấp.",
         )
+    if classroom.created_by:
+        from src.repositories.notification_repo import create_notification
+        await create_notification(
+            session,
+            recipient_id=classroom.created_by,
+            notification_type="classroom_joined",
+            title="Sinh viên tham gia lớp",
+            message=f"{user.full_name or user.username} vừa tham gia lớp {classroom.name}.",
+            action_url=f"/lecturer/classes/{classroom.id}",
+            metadata={"classroom_id": classroom.id, "student_id": user.id},
+        )
     await session.commit()
     return await _to_classroom_response(session, classroom)
 

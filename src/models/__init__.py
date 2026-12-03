@@ -67,6 +67,11 @@ from src.models.finance import (
     RevenueByProviderItem,
     TransactionItem,
 )
+from src.models.notification import (
+    NotificationItem,
+    NotificationListResponse,
+    NotificationUnreadCountResponse,
+)
 from src.models.review import (
     AdminReviewsResponse,
     CreateReviewRequest,
@@ -122,6 +127,9 @@ from src.models.user import (
 )
 
 __all__ = [
+    "NotificationItem",
+    "NotificationListResponse",
+    "NotificationUnreadCountResponse",
     "ChatRequest",
     "ChatResponse",
     "FeedbackRequest",

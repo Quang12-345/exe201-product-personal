@@ -1,21 +1,48 @@
-// Service thông báo (dùng chung mọi vai trò). HIỆN TẠI: mock.
-// Khi có BE: thay bằng GET /notifications, PATCH /notifications/read.
+import api from '../../services/api.js'
 
-let _items = [
-  { id: 'n1', title: 'Claude Cowork Ultimate Course (Beginner to Expert)', type: 'uploaded', time: '12 tháng 5 lúc 16:18', read: false },
-  { id: 'n2', title: 'CLAUDE SKILLS: Thay Cả Phòng Marketing — Tự Research, Tạo Content, Ảnh và Báo Cáo', type: 'uploaded', time: '12 tháng 5 lúc 16:08', read: false },
-  { id: 'n3', title: 'Học Claude AI: Cá Nhân Hóa và Quản Trị Dữ Liệu Trong Công Việc | Claude AI Thực Chiến', type: 'uploaded', time: '12 tháng 5 lúc 16:08', read: false },
-  { id: 'n4', title: 'Hướng dẫn Claude AI Từ A–Z | Chat, Cowork, Code Cho Người Mới Bắt Đầu', type: 'uploaded', time: '11 tháng 5 lúc 09:30', read: true },
-]
-
-export function getNotifications() {
-  return _items.map((n) => ({ ...n }))
+export async function getNotifications(limit = 30) {
+  const { data } = await api.get('/api/v1/notifications', { params: { limit } })
+  return data
 }
 
-export function markAllRead() {
-  _items = _items.map((n) => ({ ...n, read: true }))
-  return getNotifications()
+export async function getUnreadCount() {
+  const { data } = await api.get('/api/v1/notifications/unread-count')
+  return data.unread_count
 }
 
-// Nhãn theo loại thông báo.
-export const TYPE_LABEL = { uploaded: 'Đã tải lên', processed: 'Đã xử lý', shared: 'Đã chia sẻ' }
+export async function markNotificationRead(id) {
+  const { data } = await api.patch(`/api/v1/notifications/${encodeURIComponent(id)}/read`)
+  return data
+}
+
+export async function markAllRead() {
+  const { data } = await api.patch('/api/v1/notifications/read-all')
+  return data
+}
+
+export async function deleteNotification(id) {
+  const { data } = await api.delete(`/api/v1/notifications/${encodeURIComponent(id)}`)
+  return data
+}
+
+export async function deleteReadNotifications() {
+  const { data } = await api.delete('/api/v1/notifications/read')
+  return data
+}
+
+export const TYPE_LABEL = {
+  document_uploaded: 'Đã tải lên',
+  document_processed: 'Đã xử lý',
+  document_failed: 'Xử lý thất bại',
+  classroom_joined: 'Tham gia lớp',
+  exam_created: 'Bài thi mới',
+  quiz_submitted: 'Đã nộp bài',
+  payment_success: 'Thanh toán thành công',
+  payment_failed: 'Thanh toán thất bại',
+  quiz_submitted: 'Đã nộp bài',
+  quiz_result: 'Kết quả bài kiểm tra',
+  system: 'Hệ thống',
+  uploaded: 'Đã tải lên',
+  processed: 'Đã xử lý',
+  shared: 'Đã chia sẻ',
+}

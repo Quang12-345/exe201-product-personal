@@ -91,6 +91,17 @@ async def mark_document_ready(
     document.total_pages = total_pages
     document.total_chunks = total_chunks
     await session.flush()
+    if document.uploaded_by:
+        from src.repositories.notification_repo import create_notification
+        await create_notification(
+            session,
+            recipient_id=document.uploaded_by,
+            notification_type="document_processed",
+            title="Tài liệu đã xử lý xong",
+            message=f"“{document.title}” đã sẵn sàng để sử dụng.",
+            action_url="/lecturer/documents" if document.classroom_id else f"/student/study/{document.id}",
+            metadata={"document_id": document.id},
+        )
 
 
 async def update_document_metadata(
@@ -117,6 +128,17 @@ async def mark_document_failed(
         "error": error,
     }
     await session.flush()
+    if document.uploaded_by:
+        from src.repositories.notification_repo import create_notification
+        await create_notification(
+            session,
+            recipient_id=document.uploaded_by,
+            notification_type="document_failed",
+            title="Xử lý tài liệu thất bại",
+            message=f"“{document.title}” chưa thể xử lý. Vui lòng thử tải lại.",
+            action_url="/lecturer/documents" if document.classroom_id else f"/student/study/{document.id}",
+            metadata={"document_id": document.id},
+        )
 
 
 async def get_chunks_by_ids(session: AsyncSession, chunk_ids: list[str]) -> list[DocumentChunk]:

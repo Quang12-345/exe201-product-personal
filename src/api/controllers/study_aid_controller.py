@@ -8,7 +8,7 @@ from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.db.models import User
+from src.db.models import Classroom, Document, Quiz, User
 from src.models.study_aid import (
     CustomQuizCreate,
     FlashcardCreate,
@@ -406,6 +406,60 @@ async def submit_quiz_controller(
         student_id=user.id,
         answers=payload.answers,
     )
+
+    quiz = await study_aid_repo.get_quiz(session, quiz_id, load_questions=False)
+    if quiz is not None:
+        from src.repositories.notification_repo import create_notification
+
+        recipient_ids = set()
+        if quiz.user_id:
+            recipient_ids.add(quiz.user_id)
+        if quiz.document_id:
+            document = await session.scalar(
+                select(Document).where(Document.id == quiz.document_id)
+            )
+            if document:
+                if document.uploaded_by:
+                    recipient_ids.add(document.uploaded_by)
+                if document.classroom_id:
+                    classroom = await session.scalar(
+                        select(Classroom).where(Classroom.id == document.classroom_id)
+                    )
+                    if classroom and classroom.created_by:
+                        recipient_ids.add(classroom.created_by)
+
+        for recipient_id in recipient_ids:
+            if recipient_id == user.id:
+                continue
+            await create_notification(
+                session,
+                recipient_id=recipient_id,
+                notification_type="quiz_submitted",
+                title="Sinh viên nộp bài mới",
+                message=f"{user.full_name or user.username} đã nộp “{quiz.title}” — điểm {result['score']}/10.",
+                action_url="/lecturer/exams",
+                metadata={
+                    "quiz_id": quiz.id,
+                    "attempt_id": result["attempt_id"],
+                    "student_id": user.id,
+                    "score": result["score"],
+                },
+            )
+
+        await create_notification(
+            session,
+            recipient_id=user.id,
+            notification_type="quiz_result",
+            title="Bạn đã hoàn thành bài kiểm tra",
+            message=f"Bài “{quiz.title}” — điểm {result['score']}/10 ({result['correct_count']}/{result['total_questions']} câu đúng).",
+            action_url="/student/exams",
+            metadata={
+                "quiz_id": quiz.id,
+                "attempt_id": result["attempt_id"],
+                "score": result["score"],
+            },
+        )
+
     await session.commit()
     if "completed_at" in result:
         result["completed_at"] = _to_utc(result["completed_at"])

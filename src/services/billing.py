@@ -715,6 +715,23 @@ async def _complete_payment(
         subscription.status = "active"
         subscription.starts_at = subscription.starts_at or now
         subscription.expires_at = _add_calendar_month(active_expiry)
+    from src.repositories.notification_repo import create_notification
+
+    plan_name = "Gói Giảng viên Pro" if sub_plan_code == "lecturer_pro" else "Gói Sinh viên Pro"
+    action_url = "/lecturer/settings" if sub_plan_code == "lecturer_pro" else "/student/settings"
+    await create_notification(
+        session,
+        recipient_id=payment.user_id,
+        notification_type="payment_success",
+        title="Thanh toán thành công",
+        message=f"{plan_name} đã được kích hoạt thành công.",
+        action_url=action_url,
+        metadata={
+            "order_code": payment.order_code,
+            "plan_code": sub_plan_code,
+            "provider": payment.provider,
+        },
+    )
     await session.commit()
 
 
@@ -840,6 +857,17 @@ async def process_vnpay_ipn(session: AsyncSession, params: dict[str, str]) -> di
         payment.raw_webhook = _preserve_payment_metadata(payment.raw_webhook, params)
         payment.transaction_ref = params.get("vnp_TransactionNo")
         payment.status = "failed"
+        from src.repositories.notification_repo import create_notification
+
+        await create_notification(
+            session,
+            recipient_id=payment.user_id,
+            notification_type="payment_failed",
+            title="Thanh toán thất bại",
+            message="Giao dịch thanh toán không thành công. Vui lòng thử lại.",
+            action_url="/student/settings",
+            metadata={"order_code": payment.order_code, "provider": payment.provider},
+        )
         await session.commit()
     return {"RspCode": "00", "Message": "Confirm Success"}
 

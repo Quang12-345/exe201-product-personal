@@ -1,8 +1,8 @@
 /* Chuông thông báo + panel (dùng chung) */
 .nb { position: relative; display: inline-flex; }
-.nb-dot { position: absolute; top: 4px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: #ef4444; border: 2px solid #fff; }
+.nb-dot { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: #ef4444; border: 2px solid #fff; color: #fff; font-size: 9px; font-weight: 800; line-height: 12px; text-align: center; }
 
-.nb-backdrop { position: fixed; inset: 0; z-index: 40; }
+.nb-backdrop { position: fixed; inset: 0; z-index: 40; border: 0; background: transparent; cursor: default; }
 .nb-panel {
   position: absolute;
   top: calc(100% + 10px);
@@ -25,8 +25,12 @@
 .nb-head span { font-size: 12px; color: var(--color-text-muted); }
 
 /* List */
+.nb-filter { display: flex; gap: 6px; padding: 8px 18px 0; }
+.nb-filter button { border: 0; border-radius: 999px; background: transparent; color: var(--color-text-muted); font-family: inherit; font-size: 12px; font-weight: 700; padding: 6px 10px; cursor: pointer; }
+.nb-filter button.is-active { background: #e8efff; color: #1d4ed8; }
 .nb-list { max-height: 360px; overflow-y: auto; }
-.nb-item { display: flex; gap: 12px; padding: 14px 18px; border-bottom: 1px solid #f1f5f9; }
+.nb-item { width: 100%; display: flex; gap: 12px; padding: 14px 18px; border: 0; border-bottom: 1px solid #f1f5f9; background: #fff; text-align: left; font-family: inherit; cursor: pointer; }
+.nb-item-message { color: var(--color-text-muted); font-size: 12px; line-height: 1.45; }
 .nb-item:hover { background: #f8fafc; }
 .nb-item.is-read { opacity: 0.62; }
 .nb-item-icon { width: 36px; height: 36px; border-radius: 10px; background: #dcfce7; color: #16a34a; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -50,9 +54,11 @@
 [data-theme='dark'] .nb-head, [data-theme='dark'] .nb-foot { border-color: #334155; }
 [data-theme='dark'] .nb-foot { background: #18222f; }
 [data-theme='dark'] .nb-item { border-color: #273449; }
+[data-theme='dark'] .nb-item { background: #1e293b; }
 [data-theme='dark'] .nb-item:hover { background: #273449; }
 [data-theme='dark'] .nb-item-title { color: #e2e8f0; }
 [data-theme='dark'] .nb-dot { border-color: #1e293b; }
+[data-theme='dark'] .nb-filter button.is-active { background: #263b66; color: #93c5fd; }
 
 @media (max-width: 480px) {
   .nb-panel { width: calc(100vw - 24px); position: fixed; right: 12px; top: 64px; }

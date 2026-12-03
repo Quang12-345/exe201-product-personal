@@ -103,6 +103,14 @@ from src.api.controllers import (
     view_document_text_controller,
 )
 from src.api.dependencies import get_current_user, get_current_user_any_status, get_optional_user, require_roles
+from src.api.controllers.notification_controller import (
+    delete_notification_controller,
+    delete_read_notifications_controller,
+    list_notifications_controller,
+    mark_all_notifications_read_controller,
+    mark_notification_read_controller,
+    unread_count_controller,
+)
 from src.db.models import PaymentTransaction
 from src.db.session import get_db
 from src.models import (
@@ -139,6 +147,9 @@ from src.models import (
     LoginRequest,
     LoginResponse,
     MessageItem,
+    NotificationListResponse,
+    NotificationUnreadCountResponse,
+    NotificationItem,
     PublicReviewsResponse,
     QuizItem,
     QuizSubmitRequest,
@@ -239,6 +250,57 @@ async def reset_password(
     session: AsyncSession = Depends(get_db),
 ) -> ResetPasswordResponse:
     return await reset_password_controller(request, session)
+
+
+@router.get("/notifications", response_model=NotificationListResponse, tags=["notifications"])
+async def list_notifications(
+    limit: int = Query(default=30, ge=1, le=50),
+    session: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
+) -> NotificationListResponse:
+    return await list_notifications_controller(session, user, limit)
+
+
+@router.get("/notifications/unread-count", response_model=NotificationUnreadCountResponse, tags=["notifications"])
+async def unread_notification_count(
+    session: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
+) -> NotificationUnreadCountResponse:
+    return await unread_count_controller(session, user)
+
+
+@router.patch("/notifications/read-all", tags=["notifications"])
+async def mark_all_notifications_read(
+    session: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
+) -> dict[str, int]:
+    return await mark_all_notifications_read_controller(session, user)
+
+
+@router.patch("/notifications/{notification_id}/read", response_model=NotificationItem, tags=["notifications"])
+async def mark_notification_read(
+    notification_id: str,
+    session: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
+) -> NotificationItem:
+    return await mark_notification_read_controller(session, user, notification_id)
+
+
+@router.delete("/notifications/read", tags=["notifications"])
+async def delete_read_notifications(
+    session: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
+) -> dict[str, int]:
+    return await delete_read_notifications_controller(session, user)
+
+
+@router.delete("/notifications/{notification_id}", tags=["notifications"])
+async def delete_notification(
+    notification_id: str,
+    session: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
+) -> dict[str, bool]:
+    return await delete_notification_controller(session, user, notification_id)
 
 
 @router.get("/users", response_model=list[UserResponse], tags=["users"])
@@ -1149,6 +1211,17 @@ async def vnpay_return(request: Request, session: AsyncSession = Depends(get_db)
                 payment.status = "failed"
                 payment.raw_webhook = _preserve_payment_metadata(payment.raw_webhook, params)
                 payment.transaction_ref = params.get("vnp_TransactionNo")
+                from src.repositories.notification_repo import create_notification
+
+                await create_notification(
+                    session,
+                    recipient_id=payment.user_id,
+                    notification_type="payment_failed",
+                    title="Thanh toán thất bại",
+                    message="Giao dịch thanh toán không thành công. Vui lòng thử lại.",
+                    action_url="/student/settings",
+                    metadata={"order_code": payment.order_code, "provider": payment.provider},
+                )
                 await session.commit()
                 status = "failed"
         else:
