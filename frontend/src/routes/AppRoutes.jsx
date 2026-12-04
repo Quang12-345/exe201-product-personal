@@ -8,13 +8,15 @@ import LecturerRoutes from '../features/lecturer/routes.jsx'
 import PaymentSuccessPage from '../features/student/pages/PaymentSuccessPage.jsx'
 import PaymentCancelPage from '../features/student/pages/PaymentCancelPage.jsx'
 
+import HomePage from '../pages/HomePage.jsx'
+
 // Routing cấp ứng dụng:
-// - Trang công khai: /login, /register, /forgot-password, /payment/success, /payment/cancel
+// - Trang công khai: /, /login, /register, /forgot-password, /payment/success, /payment/cancel
 // - Khu vực theo vai trò: /admin/*, /student/*, /lecturer/*
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/update-password" element={<UpdatePasswordPage />} />

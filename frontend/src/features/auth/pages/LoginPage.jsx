@@ -129,8 +129,9 @@ function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Mặc định chọn Giảng viên (khớp với ảnh mẫu) hoặc đọc từ bộ nhớ
+  // Ưu tiên vai trò đã chọn trên landing page, sau đó đọc từ bộ nhớ
   const [selectedRole, setSelectedRole] = useState(() => {
+    if (["student", "lecturer"].includes(location.state?.role)) return location.state.role;
     return localStorage.getItem("studymind_selected_role") || "lecturer";
   });
 
